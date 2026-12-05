@@ -1,0 +1,43 @@
+{
+  "name": "groundfile",
+  "version": "0.1.0",
+  "description": "Ground AI coding agents in your codebase: generate AGENTS.md, CLAUDE.md, Cursor and Copilot context from the repo itself, and score agent readiness.",
+  "type": "module",
+  "bin": {
+    "groundfile": "bin/groundfile.js"
+  },
+  "exports": {
+    ".": "./src/scan.js",
+    "./render": "./src/render.js"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "agents.md",
+    "claude-code",
+    "claude.md",
+    "codex",
+    "cursor",
+    "copilot",
+    "ai-agents",
+    "context",
+    "llm",
+    "cli"
+  ],
+  "author": "Halil Berkay Şahin (https://github.com/halilberkayy)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/halilberkayy/groundfile.git"
+  },
+  "homepage": "https://github.com/halilberkayy/groundfile#readme",
+  "bugs": "https://github.com/halilberkayy/groundfile/issues"
+}

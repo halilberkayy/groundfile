@@ -1,0 +1,79 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+const bin = path.resolve(import.meta.dirname, '../bin/groundfile.js');
+const run = (dir, ...args) => spawnSync('node', [bin, dir, ...args], { encoding: 'utf8' });
+
+function fixture() {
+  const dir = mkdtempSync(path.join(tmpdir(), 'groundfile-e2e-'));
+  const w = (f, s) => { mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); writeFileSync(path.join(dir, f), s); };
+  w('package.json', JSON.stringify({ name: 'demo-app', type: 'module', scripts: { dev: 'vite', build: 'vite build', test: 'vitest run', lint: 'eslint .', typecheck: 'tsc --noEmit' }, dependencies: { react: '^19.0.0' }, devDependencies: { vite: '^7.0.0', vitest: '^3.0.0', typescript: '^5.0.0', eslint: '^9.0.0' } }));
+  w('pnpm-lock.yaml', 'lockfileVersion: 9\n');
+  w('tsconfig.json', '{ "compilerOptions": { "strict": true } }');
+  w('README.md', '# Demo\n\nA demo app that does one thing well.\n');
+  w('src/main.ts', 'export const x = 1;\n');
+  w('src/main.test.ts', 'import { test } from "vitest";\n');
+  w('.env.example', 'API_URL=https://example.test\nSECRET_TOKEN=changeme\n');
+  w('.github/workflows/ci.yml', 'on: push\njobs:\n  ci:\n    runs-on: ubuntu-latest\n    steps:\n      - run: pnpm install\n      - run: pnpm test\n');
+  w('CLAUDE.md', '# My existing Claude notes\n');
+  execFileSync('git', ['init', '-q'], { cwd: dir });
+  return dir;
+}
+
+test('writes AGENTS.md and bridges CLAUDE.md, idempotently', () => {
+  const dir = fixture();
+  try {
+    let r = run(dir);
+    assert.equal(r.status, 0, r.stderr);
+    const agents = readFileSync(path.join(dir, 'AGENTS.md'), 'utf8');
+    assert.match(agents, /# demo-app/);
+    assert.match(agents, /\| Run tests \| `pnpm test` \|/);
+    assert.match(agents, /pnpm typecheck`, then `pnpm lint`, then `pnpm test`/);
+    assert.match(agents, /React/);
+    assert.match(agents, /`API_URL`, `SECRET_TOKEN`/);
+    assert.ok(!agents.includes('changeme'), 'env values must never be copied');
+    assert.match(agents, /## Notes for agents/);
+
+    const claude = readFileSync(path.join(dir, 'CLAUDE.md'), 'utf8');
+    assert.ok(claude.startsWith('@AGENTS.md\n'));
+    assert.ok(claude.includes('My existing Claude notes'));
+
+    // Human notes survive a re-run, and a re-run on an unchanged repo changes nothing.
+    writeFileSync(path.join(dir, 'AGENTS.md'), `${agents}\nNever touch the billing module.\n`);
+    r = run(dir);
+    assert.match(r.stdout, /AGENTS\.md \(already up to date\)/);
+    assert.match(r.stdout, /CLAUDE\.md \(already up to date\)/);
+    assert.ok(readFileSync(path.join(dir, 'AGENTS.md'), 'utf8').includes('Never touch the billing module.'));
+
+    // A code change makes the block stale; --check catches it, a re-run fixes it.
+    writeFileSync(path.join(dir, 'Makefile'), 'deploy:\n\techo hi\nfmt:\n\tprettier -w .\n');
+    const check = JSON.parse(run(dir, '--check', '--json').stdout);
+    assert.equal(check.checks.find((c) => c.id === 'fresh').ok, false);
+    run(dir);
+    const after = JSON.parse(run(dir, '--check', '--json').stdout);
+    assert.equal(after.checks.find((c) => c.id === 'fresh').ok, true);
+    assert.equal(after.score, 100);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('cursor and copilot targets, dry run, and --min gate', () => {
+  const dir = fixture();
+  try {
+    const dry = run(dir, '--dry-run', '--targets', 'cursor,copilot');
+    assert.equal(dry.status, 0);
+    assert.ok(!existsSync(path.join(dir, '.cursor')), 'dry run writes nothing');
+    run(dir, '--targets', 'cursor,copilot');
+    assert.match(readFileSync(path.join(dir, '.cursor/rules/groundfile.mdc'), 'utf8'), /^---\ndescription: .+\nalwaysApply: true\n---/);
+    assert.match(readFileSync(path.join(dir, '.github/copilot-instructions.md'), 'utf8'), /groundfile:start/);
+    assert.equal(run(dir, '--check', '--min', '101').status, 1);
+    assert.equal(run(dir, '--targets', 'nope').status, 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
