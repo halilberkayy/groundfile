@@ -9,6 +9,15 @@ test('readmeSummary skips badges, headings and code and cleans markdown', () => 
   assert.equal(readmeSummary(null), null);
 });
 
+test('readmeSummary cuts a long paragraph at a sentence, never mid-word', () => {
+  const first = 'Groundfile writes AGENTS.md and CLAUDE.md from the commands, layout and conventions it finds in your repository today.';
+  const long = `${first} ${'It also scores how ready the repo is for coding agents and checks that in CI. '.repeat(4)}See the site at example.org/some/long/path for more.`;
+  const out = readmeSummary(long);
+  assert.ok(out.length <= 280 && /[.!?]$/.test(out), out);
+  const words = readmeSummary('word '.repeat(80));
+  assert.ok(words.endsWith('word...') && words.length <= 280, words);
+});
+
 test('makeTargets and workflowRuns', () => {
   assert.deepEqual(makeTargets('.PHONY: test\nbuild: deps\n\tgo build\ntest:\n\tgo test\nVAR := 1\n'), ['build', 'test']);
   const wf = 'jobs:\n  t:\n    defaults:\n      run:\n        shell: bash\n    steps:\n      - run: pnpm test\n      - run: |\n          multi\n      - run: gh release create ${{ github.ref }}\n      - run: npm publish\n';

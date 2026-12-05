@@ -128,7 +128,13 @@ export function readmeSummary(text) {
   }
   const s = para.join(' ').replace(/\*\*|__|`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
     .replace(/\[([^\]]+)\](?!\()/g, '$1').replace(/(^|[\s(])_([^_]+)_(?=$|[\s.,;:!?)])/g, '$1$2').replace(/\s+/g, ' ').trim();
-  return s ? (s.length > 280 ? `${s.slice(0, 277)}...` : s) : null;
+  if (!s) return null;
+  if (s.length <= 280) return s;
+  // Too long: end on the last full sentence, or at least on a word boundary.
+  const cut = s.slice(0, 280);
+  const sentence = cut.match(/^[\s\S]*[.!?](?=\s|$)/);
+  if (sentence && sentence[0].length >= 80) return sentence[0];
+  return `${cut.slice(0, 277).replace(/\s+\S*$/, '')}...`;
 }
 
 export function makeTargets(text) {

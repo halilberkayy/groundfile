@@ -1,5 +1,11 @@
 # Groundfile
 
+[![Groundfile: your codebase, written down for AI agents](docs/social-preview.png)](https://halilberkayy.github.io/groundfile/)
+
+[![CI](https://github.com/halilberkayy/groundfile/actions/workflows/ci.yml/badge.svg)](https://github.com/halilberkayy/groundfile/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![Node.js 22+](https://img.shields.io/badge/node-%3E%3D22-339933.svg)
+
+**AGENTS.md and CLAUDE.md generator for AI coding agents.** Groundfile scans your repo and writes context files for Claude Code, OpenAI Codex, Cursor and GitHub Copilot from your real commands, layout and conventions, then scores how ready the repo is for agents. Website: [halilberkayy.github.io/groundfile](https://halilberkayy.github.io/groundfile/).
+
 Coding agents waste their first ten minutes in your repo guessing. Which package manager? Is it `npm test` or `make check`? Which folder is generated? Groundfile reads the repo once and writes the answers down where Claude Code, Codex, Cursor, Copilot and the rest look for them.
 
 ```sh
@@ -113,6 +119,23 @@ npx github:halilberkayy/groundfile [dir] [options]
   --json            print the scan facts (or the --check result) as JSON
 ```
 
+## FAQ
+
+**What is AGENTS.md?**
+A Markdown file at the root of a repository that tells AI coding agents how the project works: how to install, build, test and lint it, how it is laid out, and what not to touch. Codex, Cursor, GitHub Copilot and other tools read it.
+
+**Does Claude Code read AGENTS.md?**
+Claude Code reads `CLAUDE.md`. Groundfile writes a `CLAUDE.md` whose first line is `@AGENTS.md`, an import, so Claude Code loads the same context and you keep one source of truth.
+
+**Will it overwrite my existing CLAUDE.md or AGENTS.md?**
+No. It only owns the block between its `groundfile:start` and `groundfile:end` markers and adds the import line to an existing `CLAUDE.md`. Try `--dry-run` first.
+
+**How is this different from `/init` or asking the agent to write the file?**
+Those ask a model to summarize the repo. Groundfile is deterministic: no model, no network, the same output for the same repo, cheap enough to re-run on every commit and check in CI. Use both: Groundfile owns the facts, you write the judgement calls under the markers.
+
+**Can I generate Cursor rules or Copilot instructions too?**
+Yes: `--targets cursor` writes `.cursor/rules/groundfile.mdc` and `--targets copilot` writes `.github/copilot-instructions.md`.
+
 ## Requirements
 
 Node.js 22 or newer. No dependencies. Works without git (it walks the folder), but with git it respects `.gitignore` and reads commit conventions.
@@ -124,6 +147,10 @@ git clone https://github.com/halilberkayy/groundfile && cd groundfile
 npm test
 node bin/groundfile.js . --dry-run
 ```
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), and report security problems privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

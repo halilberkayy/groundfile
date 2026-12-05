@@ -22,13 +22,16 @@
   },
   "keywords": [
     "agents.md",
+    "agents-md",
     "claude-code",
     "claude.md",
     "codex",
     "cursor",
+    "cursor-rules",
     "copilot",
+    "copilot-instructions",
+    "context-engineering",
     "ai-agents",
-    "context",
     "llm",
     "cli"
   ],
@@ -38,6 +41,6 @@
     "type": "git",
     "url": "git+https://github.com/halilberkayy/groundfile.git"
   },
-  "homepage": "https://github.com/halilberkayy/groundfile#readme",
+  "homepage": "https://halilberkayy.github.io/groundfile/",
   "bugs": "https://github.com/halilberkayy/groundfile/issues"
 }

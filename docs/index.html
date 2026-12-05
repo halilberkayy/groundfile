@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groundfile: AGENTS.md and CLAUDE.md generator for AI coding agents</title>
+<meta name="description" content="Groundfile scans your repo and writes AGENTS.md, CLAUDE.md, Cursor rules and Copilot instructions from real commands, layout and conventions. Plus an agent readiness score for CI. Free, open source.">
+<link rel="canonical" href="https://halilberkayy.github.io/groundfile/">
+<meta name="theme-color" content="#f4f6f1">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Groundfile">
+<meta property="og:title" content="Groundfile: your codebase, written down for AI agents">
+<meta property="og:description" content="AGENTS.md and CLAUDE.md generated from your repo's real commands, layout and conventions, for Claude Code, Codex, Cursor and Copilot.">
+<meta property="og:url" content="https://halilberkayy.github.io/groundfile/">
+<meta property="og:image" content="https://halilberkayy.github.io/groundfile/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Groundfile: a generated AGENTS.md for hono with the source file of each line">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/newsreader-400-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"SoftwareApplication","name":"Groundfile","url":"https://halilberkayy.github.io/groundfile/","description":"A command-line tool that generates AGENTS.md, CLAUDE.md, Cursor rules and GitHub Copilot instructions from a repository's real commands, layout and conventions, and scores how ready the repo is for AI coding agents.","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","softwareVersion":"0.1.0","softwareRequirements":"Node.js 22 or newer","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","image":"https://halilberkayy.github.io/groundfile/social-preview.png","downloadUrl":"https://github.com/halilberkayy/groundfile","author":{"@id":"#author"}},
+{"@type":"SoftwareSourceCode","name":"Groundfile source code","codeRepository":"https://github.com/halilberkayy/groundfile","programmingLanguage":"JavaScript","runtimePlatform":"Node.js","license":"https://opensource.org/licenses/MIT","author":{"@id":"#author"}},
+{"@type":"Person","@id":"#author","name":"Halil Berkay Şahin","url":"https://github.com/halilberkayy"}
+]}
+</script>
+<style>
+@font-face{font-family:'Newsreader';src:url(fonts/newsreader-400-700-normal.woff2) format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Instrument Sans';src:url(fonts/instrument-400-700-normal.woff2) format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url(fonts/jetbrains-400-normal.woff2) format('woff2');font-weight:400 600;font-display:swap}
+:root{--bg:#f4f6f1;--page:#fcfdfb;--ink:#1c261e;--muted:#536054;--rule:#d5ddd2;--moss:#3f6b3f;--moss-dark:#2f522f;--tint:#e3eadf;
+  --display:'Newsreader',Georgia,serif;--body:'Instrument Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+img{max-width:100%;height:auto}
+.hero>*,.head>*,.bench>*,.split>*,.two>*,.ci>*,.views>*{min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--moss-dark)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--moss);outline-offset:3px;border-radius:6px}
+code{font-family:var(--mono);font-size:.88em}
+.wrap{width:min(1160px,100% - 48px);margin-inline:auto}
+header.nav{position:sticky;top:0;z-index:10;background:rgb(244 246 241 / .94);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;font:600 20px var(--body);text-decoration:none;color:var(--ink)}
+.brand img{width:30px;height:30px}
+.nav nav{display:flex;gap:22px;margin-left:auto;font-size:15px}
+.nav nav a{text-decoration:none;color:var(--muted)} .nav nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;font:600 15px var(--body);padding:10px 16px;border-radius:8px;text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:background .15s, transform .12s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--moss);color:#fff} .btn-primary:hover{background:var(--moss-dark)}
+.btn-ghost{border-color:var(--rule);color:var(--ink);background:transparent} .btn-ghost:hover{border-color:var(--ink)}
+.hero{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start;padding:64px 0 88px}
+h1{font:600 clamp(44px,5.6vw,72px)/1.02 var(--display);letter-spacing:-.015em;max-width:13ch}
+.lead{margin-top:22px;font-size:20px;line-height:1.5;color:var(--muted);max-width:36ch}
+.cmd{margin-top:30px;display:flex;align-items:center;gap:10px;background:var(--page);border:1px solid var(--rule);border-radius:8px;padding:7px 7px 7px 16px;max-width:520px}
+.cmd code{font-size:15px;color:var(--moss-dark);flex:1;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.actions{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+.ms{background:var(--page);border-radius:8px;box-shadow:0 1px 0 var(--rule),0 24px 60px rgb(28 38 30 / .1);padding:30px 0 26px}
+.ms-head{display:flex;justify-content:space-between;align-items:baseline;padding:0 30px 14px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.ms-head b{font:600 14px var(--mono);color:var(--ink)}
+.ln{display:grid;grid-template-columns:1fr 150px;gap:16px;padding:3px 30px;align-items:baseline;transition:background .16s}
+.ln:hover{background:#eef3eb}
+.ln .t{font:14px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.ln .t.h{font:600 22px/1.4 var(--display);margin-top:12px;white-space:normal}
+.ln .t.h1{font:600 28px/1.3 var(--display);white-space:normal}
+.ln .t.p{font:15px/1.55 var(--body);color:var(--muted);white-space:normal}
+.ln .src{font:12px var(--mono);color:var(--moss-dark);border-left:2px solid var(--tint);padding-left:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-foot{padding:16px 30px 0;font-size:13px;color:var(--muted)}
+section{padding:96px 0}
+h2{font:600 clamp(32px,3.8vw,46px)/1.08 var(--display);letter-spacing:-.01em;max-width:20ch}
+.sub{margin-top:14px;color:var(--muted);max-width:62ch;font-size:18px}
+table{margin-top:30px;width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:14px 16px 14px 0;vertical-align:top}
+th{font-size:14px;font-weight:600;color:var(--muted);border-bottom:2px solid var(--ink)}
+tbody tr+tr td{border-top:1px solid var(--rule)}
+td code{white-space:nowrap}
+.dark{background:var(--ink);color:#e9eee6}
+.dark h2{color:#fff} .dark .sub{color:#b9c4b8}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;margin-top:36px}
+pre{background:#121a14;color:#e3eadf;border-radius:8px;padding:22px 24px;overflow-x:auto;font:14px/1.7 var(--mono)}
+pre .ok{color:#9fd39a} pre .no{color:#f0a58a} pre .c{color:#8ea08c}
+.groups{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:36px}
+.groups h3{font:600 22px var(--display)}
+.groups p{margin-top:8px;color:var(--muted)}
+.groups code{color:var(--ink)}
+.faq>*{max-width:800px}
+details{border-top:1px solid var(--rule);padding:20px 0}
+details:last-child{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;font:600 21px var(--display);list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:'+';color:var(--moss);font-family:var(--body)}
+details[open] summary::after{content:'−'}
+details p{margin-top:10px;color:var(--muted);max-width:66ch}
+.close{border-top:1px solid var(--rule)}
+footer{padding:36px 0 56px;color:var(--muted);font-size:15px;border-top:1px solid var(--rule)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+@media (max-width:960px){.hero{grid-template-columns:1fr}.two{grid-template-columns:1fr}.groups{grid-template-columns:1fr 1fr}.nav nav a.opt{display:none}}
+@media (max-width:560px){.nav nav{display:none}.nav .btn{margin-left:auto}.ln{grid-template-columns:1fr;gap:0;padding:4px 20px}.ln .src{border:0;padding:0 0 4px}.ms-head{padding:0 20px 12px}.groups{grid-template-columns:1fr}}
+@media (max-width:600px){td code{white-space:normal;overflow-wrap:anywhere}th,td{padding-right:10px}}
+@media (max-width:560px){.cmd{flex-wrap:wrap;padding:12px}.cmd code{flex-basis:100%;white-space:normal!important;overflow-wrap:break-word}.cmd button{width:100%;justify-content:center}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.ln{transition:none}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="./"><img src="logo.svg" alt="" width="30" height="30">Groundfile</a>
+  <nav aria-label="Main"><a class="opt" href="#files">Files</a><a class="opt" href="#check">Readiness check</a><a href="#faq">FAQ</a><a href="https://github.com/halilberkayy/groundfile">GitHub</a></nav>
+  <a class="btn btn-primary" href="#install">Install</a>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <h1>Your codebase, written down for AI agents.</h1>
+    <p class="lead">AGENTS.md and CLAUDE.md generated from your repo's real commands, layout and conventions, for Claude Code, Codex, Cursor and Copilot.</p>
+    <div class="cmd" id="install"><code>npx github:halilberkayy/groundfile</code><button class="btn btn-primary" data-copy="npx github:halilberkayy/groundfile">Copy</button></div>
+    <div class="actions"><a class="btn btn-ghost" href="https://github.com/halilberkayy/groundfile">View on GitHub</a><a class="btn btn-ghost" href="#check">Score your repo</a></div>
+  </div>
+
+  <figure class="ms" aria-label="Excerpt of the AGENTS.md Groundfile generated for honojs/hono, with the source of each line">
+    <div class="ms-head"><b>AGENTS.md for honojs/hono</b><span>Source</span></div>
+    <div class="ln"><span class="t h1"># hono</span><span class="src">package.json</span></div>
+    <div class="ln"><span class="t p">Hono is a small, simple, and ultrafast web framework built on Web Standards...</span><span class="src">README.md</span></div>
+    <div class="ln"><span class="t h">## Stack</span><span class="src"></span></div>
+    <div class="ln"><span class="t">- Runtime and frameworks: Node.js, Vitest, TypeScript, Zod</span><span class="src">package.json deps</span></div>
+    <div class="ln"><span class="t">- Package manager: pnpm. Do not mix package managers.</span><span class="src">pnpm-lock.yaml</span></div>
+    <div class="ln"><span class="t">- Monorepo workspaces: `.`, `adapters/*`</span><span class="src">pnpm-workspace.yaml</span></div>
+    <div class="ln"><span class="t h">## Commands</span><span class="src"></span></div>
+    <div class="ln"><span class="t">| Build      | `pnpm build` |</span><span class="src">package.json</span></div>
+    <div class="ln"><span class="t">| Run tests  | `pnpm test`  |</span><span class="src">package.json</span></div>
+    <div class="ln"><span class="t">| Lint       | `pnpm lint`  |</span><span class="src">package.json</span></div>
+    <div class="ln"><span class="t">| Type-check | `pnpm check` |</span><span class="src">package.json</span></div>
+    <div class="ln"><span class="t h">## Conventions</span><span class="src"></span></div>
+    <div class="ln"><span class="t">- Indent with spaces (2)</span><span class="src">.editorconfig</span></div>
+    <div class="ln"><span class="t">- Commit messages follow Conventional Commits</span><span class="src">git log (last 200)</span></div>
+    <div class="ln"><span class="t h">## Do not edit by hand</span><span class="src"></span></div>
+    <div class="ln"><span class="t">- Lockfiles (`pnpm-lock.yaml`)</span><span class="src">file list</span></div>
+    <div class="ln"><span class="t">- Generated code (`perf-measures/.../generated/`)</span><span class="src">file list</span></div>
+    <p class="ms-foot">Excerpt, lightly shortened. The full file also covers layout, tests, CI and git.</p>
+  </figure>
+</div>
+
+<section id="files" class="wrap" style="padding-top:24px">
+  <h2>One scan, every agent's file</h2>
+  <p class="sub">AGENTS.md is the shared source. The other files point at it or carry the same block, so you never maintain four copies by hand.</p>
+  <table>
+    <thead><tr><th>File</th><th>Read by</th><th>How to get it</th></tr></thead>
+    <tbody>
+      <tr><td><code>AGENTS.md</code></td><td>Codex, Cursor, GitHub Copilot and other tools that follow the <a href="https://agents.md">AGENTS.md</a> convention</td><td>default</td></tr>
+      <tr><td><code>CLAUDE.md</code></td><td>Claude Code, through an <code>@AGENTS.md</code> import line</td><td>default</td></tr>
+      <tr><td><code>.cursor/rules/groundfile.mdc</code></td><td>Cursor, as an always-on project rule</td><td><code>--targets cursor</code></td></tr>
+      <tr><td><code>.github/copilot-instructions.md</code></td><td>GitHub Copilot repository instructions</td><td><code>--targets copilot</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="check" class="dark"><div class="wrap">
+  <h2>A readiness score you can put in CI</h2>
+  <p class="sub">Eleven checks worth 100 points. The one that matters most over time: is the generated context still true for today's code?</p>
+  <div class="two">
+<pre>$ npx github:halilberkayy/groundfile --check
+
+  Agent readiness for groundfile: 85/100 (B)
+
+  <span class="ok">✓</span> An agent context file exists
+  <span class="ok">✓</span> Claude Code can see it
+  <span class="ok">✓</span> Generated context matches the code today
+  <span class="ok">✓</span> A test command is discoverable
+  <span class="ok">✓</span> The repo has tests to run
+  <span class="no">✗</span> Lint or format tooling is set up
+      → Add a linter/formatter config and a lint script.
+  <span class="no">✗</span> A build, type-check or run command is discoverable
+  <span class="ok">✓</span> README explains what the project is
+  <span class="ok">✓</span> CI runs checks on every change
+  <span class="ok">✓</span> Required environment variables are documented
+  <span class="ok">✓</span> No huge text files to flood a context window</pre>
+<pre><span class="c"># .github/workflows/ci.yml</span>
+- run: npx github:halilberkayy/groundfile --check --min 80
+
+<span class="c"># fails the build when AGENTS.md goes stale,
+# or when the repo loses its test command</span></pre>
+  </div>
+  <p class="sub" style="margin-top:24px">That is Groundfile scoring its own repository. It has no linter, and it says so.</p>
+</div></section>
+
+<section class="wrap">
+  <h2>What it reads</h2>
+  <p class="sub">Only files in your repo. If a fact isn't there, Groundfile leaves it out instead of guessing. Nothing is sent over the network.</p>
+  <div class="groups">
+    <div><h3>Stacks</h3><p><code>package.json</code>, lockfiles, <code>pyproject.toml</code>, <code>go.mod</code>, <code>Cargo.toml</code>, <code>pubspec.yaml</code>, <code>composer.json</code>, <code>Gemfile</code>, Gradle, Maven, <code>.csproj</code>, <code>Package.swift</code></p></div>
+    <div><h3>Commands</h3><p>Package scripts, <code>Makefile</code> targets, CI <code>run:</code> steps, framework defaults like <code>go test ./...</code> or <code>php artisan test</code></p></div>
+    <div><h3>Conventions</h3><p><code>.editorconfig</code>, lint and format configs, TypeScript strict mode, test file patterns, Conventional Commits in git history</p></div>
+    <div><h3>Environment</h3><p>Variable names from <code>.env.example</code>. Values are never copied.</p></div>
+    <div><h3>Hands-off zones</h3><p>Lockfiles, generated code, applied migrations, files over 1 MB that would eat an agent's context</p></div>
+    <div><h3>Your own notes</h3><p>Text outside the <code>groundfile:start</code> and <code>groundfile:end</code> markers is never touched, and re-runs are byte-identical when nothing changed.</p></div>
+  </div>
+</section>
+
+<section id="faq" class="wrap faq">
+  <h2>Questions</h2>
+  <div style="margin-top:28px">
+    <details><summary>What is AGENTS.md?</summary><p>A plain Markdown file at the root of a repository that tells AI coding agents how the project works: how to install, build, test and lint it, how it's laid out, and what not to touch. It is a shared convention used by tools such as Codex, Cursor and GitHub Copilot.</p></details>
+    <details><summary>Does Claude Code read AGENTS.md?</summary><p>Claude Code reads <code>CLAUDE.md</code>. Groundfile writes a <code>CLAUDE.md</code> whose first line is <code>@AGENTS.md</code>, an import, so Claude Code loads the same context and you keep one source of truth.</p></details>
+    <details><summary>Will it overwrite my existing CLAUDE.md or AGENTS.md?</summary><p>No. In an existing <code>CLAUDE.md</code> it only adds the import line at the top. In <code>AGENTS.md</code> it owns the block between its markers and leaves everything else alone. Use <code>--dry-run</code> to see the result first.</p></details>
+    <details><summary>How is this different from asking the agent to write the file?</summary><p>Commands like Claude Code's <code>/init</code> ask a model to read the repo and write a summary. Groundfile is deterministic: no model, no network, the same output for the same repo, cheap enough to re-run on every commit and to check in CI. The two work well together: let Groundfile own the facts and write your judgement calls under the markers.</p></details>
+    <details><summary>Which languages and frameworks does it understand?</summary><p>Node.js and TypeScript (npm, pnpm, yarn, bun), Python (pip, uv, poetry), Go, Rust, Dart and Flutter, PHP and Laravel, Ruby and Rails, Java and Kotlin with Gradle or Maven, .NET and Swift, plus Makefiles, Docker Compose and GitHub Actions.</p></details>
+  </div>
+</section>
+
+<section class="wrap close">
+  <h2>Ground your agents in the real repo</h2>
+  <div class="cmd"><code>npx github:halilberkayy/groundfile</code><button class="btn btn-primary" data-copy="npx github:halilberkayy/groundfile">Copy</button></div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <span>Groundfile is MIT licensed. Made by <a href="https://github.com/halilberkayy">Halil Berkay Şahin</a>.</span>
+  <span>Also by the author: <a href="https://halilberkayy.github.io/shipstory/">Shipstory</a> (a repo's year as a story), <a href="https://halilberkayy.github.io/designdrift/">Designdrift</a> (design vs build diff)</span>
+</div></footer>
+
+<script>
+for (const b of document.querySelectorAll('[data-copy]')) {
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; }
+    catch { b.textContent = 'Select and copy'; }
+    setTimeout(() => (b.textContent = 'Copy'), 1600);
+  });
+}
+</script>
+</body>
+</html>

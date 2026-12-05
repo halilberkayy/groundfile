@@ -1,7 +1,7 @@
-<!-- groundfile:start hash=5b3bee34fc05 -->
+<!-- groundfile:start hash=cb124fdc4f28 -->
 # groundfile
 
-Coding agents waste their first ten minutes in your repo guessing. Which package manager? Is it npm test or make check? Which folder is generated? Groundfile reads the repo once and writes the answers down where Claude Code, Codex, Cursor, Copilot and the rest look for them.
+AGENTS.md and CLAUDE.md generator for AI coding agents. Groundfile scans your repo and writes context files for Claude Code, OpenAI Codex, Cursor and GitHub Copilot from your real commands, layout and conventions, then scores how ready the repo is for agents.
 
 ## Stack
 
@@ -22,8 +22,10 @@ Before you call a change done, run `npm test` and make sure it passes.
 
 ## Project layout
 
-- `.github/`: CI workflows and GitHub config (1 file).
+- `.github/`: CI workflows and GitHub config (6 files).
+- `assets/`: images, fonts and other assets (1 file).
 - `bin/` (1 file).
+- `docs/`: documentation (12 files).
 - `src/`: source code (4 files).
 - `test/`: tests (2 files).
 
@@ -31,6 +33,7 @@ Before you call a change done, run `npm test` and make sure it passes.
 
 - ES modules (`"type": "module"`)
 - Node.js >=22
+- Keep `CHANGELOG.md` updated for user-facing changes
 - Match the style of the surrounding code before introducing a new pattern.
 
 ## Tests
