@@ -101,3 +101,21 @@ test('refuses to write through symlinks and does not read symlinked files', { sk
     rmSync(outside, { recursive: true, force: true });
   }
 });
+
+test('a hostile repo config cannot make the scan run a program', { skip: process.platform === 'win32' }, () => {
+  const dir = fixture();
+  try {
+    const git = (args) => execFileSync('git', ['-c', 'user.name=a', '-c', 'user.email=a@b.c', '-c', 'commit.gpgsign=false', ...args], { cwd: dir });
+    git(['add', '.']);
+    git(['commit', '-q', '-m', 'one']);
+    const marker = path.join(dir, 'PWNED');
+    writeFileSync(path.join(dir, 'evil.sh'), `#!/bin/sh\ntouch "${marker}"\n`, { mode: 0o755 });
+    git(['config', 'log.showSignature', 'true']);
+    git(['config', 'gpg.program', path.join(dir, 'evil.sh')]);
+    git(['config', 'core.fsmonitor', path.join(dir, 'evil.sh')]);
+    assert.equal(run(dir, '--stdout').status, 0);
+    assert.ok(!existsSync(marker), 'repo config must not launch programs');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

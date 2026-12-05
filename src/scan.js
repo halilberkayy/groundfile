@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const exec = promisify(execFile);
 // Repo-level git config can name programs to run (core.fsmonitor, pagers). Switch those off.
-const SAFE_GIT = ['-c', 'core.fsmonitor=false', '--no-pager'];
+const SAFE_GIT = ['-c', 'core.fsmonitor=false', '-c', 'log.showSignature=false', '-c', 'gpg.program=false', '-c', 'gpg.ssh.program=false', '-c', 'gpg.x509.program=false', '--no-pager'];
 const run = (cmd, args, opts) => exec(cmd, cmd === 'git' ? [...SAFE_GIT, ...args] : args, opts);
 
 const IGNORED_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'out', '.next', '.nuxt', '.svelte-kit', '.turbo', 'coverage',
@@ -92,7 +92,7 @@ async function listFiles(root) {
 
 async function gitInfo(root) {
   try {
-    const { stdout } = await run('git', ['-C', root, 'log', '-n', '200', '--no-merges', '--pretty=%s']);
+    const { stdout } = await run('git', ['-C', root, 'log', '-n', '200', '--no-merges', '--no-show-signature', '--pretty=%s']);
     const subjects = stdout.split('\n').filter(Boolean);
     const conventional = subjects.filter((s) => /^\w+(\([^)]*\))?!?: /.test(s)).length;
     let branch = null;
