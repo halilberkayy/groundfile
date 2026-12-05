@@ -1,10 +1,13 @@
 // Reads a repository and returns plain facts. Nothing here guesses beyond what files say.
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { readFile, readdir, stat } from 'node:fs/promises';
+import { readFile, readdir, stat, lstat } from 'node:fs/promises';
 import path from 'node:path';
 
-const run = promisify(execFile);
+const exec = promisify(execFile);
+// Repo-level git config can name programs to run (core.fsmonitor, pagers). Switch those off.
+const SAFE_GIT = ['-c', 'core.fsmonitor=false', '--no-pager'];
+const run = (cmd, args, opts) => exec(cmd, cmd === 'git' ? [...SAFE_GIT, ...args] : args, opts);
 
 const IGNORED_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'out', '.next', '.nuxt', '.svelte-kit', '.turbo', 'coverage',
   'target', 'vendor', '.venv', 'venv', '__pycache__', '.dart_tool', 'Pods', '.gradle', '.idea', '.vscode', 'obj', '.cache']);
@@ -47,8 +50,10 @@ const SCRIPT_ROLES = [
   ['fix', /^lint:fix$/], ['format', /^(format|fmt|prettier)$/], ['typecheck', /^(typecheck|type-check|check-types|tsc|check)$/],
 ];
 
+// A cloned repo is untrusted input: never follow a symlink out of it.
 async function readText(file) {
   try {
+    if ((await lstat(file)).isSymbolicLink()) return null;
     return await readFile(file, 'utf8');
   } catch {
     return null;
@@ -446,7 +451,7 @@ export async function scan(root) {
 
   // Large tracked files that waste an agent's context.
   if (files.length <= 20000) {
-    const sizes = await Promise.all(files.map(async (f) => ({ f, size: (await stat(path.join(root, f)).catch(() => ({ size: 0 }))).size })));
+    const sizes = await Promise.all(files.map(async (f) => ({ f, size: (await lstat(path.join(root, f)).catch(() => ({ size: 0 }))).size })));
     facts.largeFiles = sizes.filter((s) => s.size > 1024 * 1024 && !/\.(png|jpe?g|gif|webp|mp4|mov|zip|pdf|woff2?|ttf|ico)$/i.test(s.f))
       .sort((a, b) => b.size - a.size).slice(0, 5).map((s) => ({ path: s.f, mb: Math.round((s.size / 1048576) * 10) / 10 }));
   }

@@ -1,4 +1,4 @@
-<!-- groundfile:start hash=4e835dec2c09 -->
+<!-- groundfile:start hash=5b3bee34fc05 -->
 # groundfile
 
 Coding agents waste their first ten minutes in your repo guessing. Which package manager? Is it npm test or make check? Which folder is generated? Groundfile reads the repo once and writes the answers down where Claude Code, Codex, Cursor, Copilot and the rest look for them.
@@ -42,6 +42,10 @@ Before you call a change done, run `npm test` and make sure it passes.
 
 - GitHub Actions (`.github/workflows/ci.yml`).
 - CI runs: `npm test`. Run the same locally before pushing.
+
+## Git
+
+- Default branch: `main`. Work on a branch; do not push to it directly unless asked.
 <!-- groundfile:end -->
 
 ## Notes for agents

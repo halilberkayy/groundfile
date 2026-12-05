@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, lstat, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { scan } from '../src/scan.js';
 import { renderBody, NOTES_STUB, claudeStub, cursorRule } from '../src/render.js';
@@ -34,7 +34,30 @@ Files
 `;
 
 const TARGETS = ['agents', 'claude', 'cursor', 'copilot'];
-const read = (f) => readFile(f, 'utf8').catch(() => null);
+const read = async (f) => {
+  try {
+    if ((await lstat(f)).isSymbolicLink()) throw new Error(`${f} is a symlink; groundfile does not follow symlinks.`);
+    return await readFile(f, 'utf8');
+  } catch (e) {
+    if (e.code === 'ENOENT') return null;
+    throw e;
+  }
+};
+
+/** Refuses any output path that is, or sits under, a symlink, so a hostile repo can't redirect writes. */
+async function assertSafeTarget(root, file) {
+  const realRoot = await realpath(root);
+  let dir = path.dirname(file);
+  while (path.relative(root, dir) && !path.relative(root, dir).startsWith('..')) {
+    const st = await lstat(dir).catch(() => null);
+    if (st?.isSymbolicLink()) throw new Error(`${path.relative(root, dir)} is a symlink; refusing to write through it.`);
+    dir = path.dirname(dir);
+  }
+  const st = await lstat(file).catch(() => null);
+  if (st?.isSymbolicLink()) throw new Error(`${path.relative(root, file)} is a symlink; refusing to overwrite it.`);
+  const parent = await realpath(path.dirname(file)).catch(() => null);
+  if (parent && path.relative(realRoot, parent).startsWith('..')) throw new Error(`${path.relative(root, file)} resolves outside the repository.`);
+}
 
 async function main() {
   const { values: v, positionals } = parseArgs({
@@ -102,6 +125,9 @@ async function main() {
     writes.push({ file, before, after: upsert(before, body, { position: 'bottom' }) });
   }
 
+  // Validate every target before writing anything, so a refusal leaves the repo untouched.
+  if (!v['dry-run']) for (const w of writes) await assertSafeTarget(root, w.file);
+
   for (const w of writes) {
     const rel = path.relative(root, w.file);
     const state = w.before == null ? 'create' : w.before === w.after ? 'unchanged' : 'update';
@@ -114,7 +140,7 @@ async function main() {
       continue;
     }
     await mkdir(path.dirname(w.file), { recursive: true });
-    await writeFile(w.file, w.after);
+    await writeFile(w.file, w.after, { flag: 'w' });
     console.log(`  ${state === 'create' ? '+' : '~'} ${rel}`);
   }
   if (!v['dry-run']) {

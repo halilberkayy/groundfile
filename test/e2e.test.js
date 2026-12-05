@@ -77,3 +77,27 @@ test('cursor and copilot targets, dry run, and --min gate', () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('refuses to write through symlinks and does not read symlinked files', { skip: process.platform === 'win32' }, async () => {
+  const { symlinkSync } = await import('node:fs');
+  const dir = fixture();
+  const outside = mkdtempSync(path.join(tmpdir(), 'groundfile-outside-'));
+  try {
+    writeFileSync(path.join(outside, 'secret.txt'), 'TOP-SECRET-VALUE\n');
+    rmSync(path.join(dir, 'README.md'));
+    symlinkSync(path.join(outside, 'secret.txt'), path.join(dir, 'README.md'));
+    mkdirSync(path.join(dir, '.cursor'));
+    symlinkSync(outside, path.join(dir, '.cursor', 'rules'));
+    const r = run(dir, '--targets', 'agents,cursor');
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /symlink/);
+    assert.ok(!existsSync(path.join(outside, 'groundfile.mdc')), 'nothing written outside the repo');
+    assert.ok(!existsSync(path.join(dir, 'AGENTS.md')), 'a refusal writes nothing at all');
+    const block = run(dir, '--stdout');
+    assert.equal(block.status, 0);
+    assert.ok(!block.stdout.includes('TOP-SECRET-VALUE'), 'symlinked README is not read');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(outside, { recursive: true, force: true });
+  }
+});
