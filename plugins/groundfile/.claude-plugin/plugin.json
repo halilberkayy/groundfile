@@ -2,7 +2,24 @@
   "name": "groundfile",
   "version": "0.1.0",
   "author": {
-    "name": "Halil Berkay Şahin"
+    "name": "Halil Berkay Şahin",
+    "email": "halilberkaysahin@gmail.com",
+    "url": "https://github.com/halilberkayy"
   },
-  "description": "Use the Groundfile CLI to check repository readiness and generate context files for coding agents."
+  "description": "Use the Groundfile CLI to check repository readiness and generate context files for coding agents.",
+  "displayName": "Groundfile",
+  "keywords": [
+    "claude-code",
+    "agents-md",
+    "claude-md",
+    "repository-readiness",
+    "context-generation"
+  ],
+  "homepage": "https://thecodevolt.com",
+  "repository": "https://github.com/halilberkayy/groundfile",
+  "documentationUrl": "https://halilberkayy.github.io/groundfile/",
+  "supportUrl": "https://github.com/halilberkayy/groundfile#support",
+  "privacyPolicyUrl": "https://github.com/halilberkayy/groundfile#privacy",
+  "termsOfServiceUrl": "https://github.com/halilberkayy/groundfile/blob/main/LICENSE",
+  "license": "MIT"
 }

@@ -152,6 +152,14 @@ node bin/groundfile.js . --dry-run
 
 Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), and report security problems privately as described in [SECURITY.md](SECURITY.md).
 
+## Privacy
+
+The Groundfile CLI scans repository files locally and writes its output on your machine. It sends no repository contents or usage telemetry to TheCodeVolt. When you use the Claude Code skill, command output can enter your Claude session under your Claude settings.
+
+## Support
+
+Report bugs in [GitHub Issues](https://github.com/halilberkayy/groundfile/issues). For private questions about Groundfile or its privacy practices, email [info@thecodevolt.com](mailto:info@thecodevolt.com).
+
 ## License
 
 MIT
