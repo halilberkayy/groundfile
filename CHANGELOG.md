@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Claude Code plugin with a context skill for the Groundfile CLI in `plugins/groundfile/`.
+
 ## [0.1.0] - 2026-12-05
 
 ### Added
