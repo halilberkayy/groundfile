@@ -1,4 +1,8 @@
 {
   "name": "groundfile",
+  "version": "0.1.0",
+  "author": {
+    "name": "Halil Berkay Şahin"
+  },
   "description": "Use the Groundfile CLI to check repository readiness and generate context files for coding agents."
 }
